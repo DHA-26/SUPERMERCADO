@@ -1,0 +1,15 @@
+import { useEffect, useMemo, useState } from 'react'
+import { getVencimientos } from '../services/productosService'
+import styles from './Vencimientos.module.css'
+
+export default function Vencimientos() {
+  const [productos, setProductos] = useState([])
+  const [filtro, setFiltro] = useState('todos')
+  const [categoria, setCategoria] = useState('')
+  const [error, setError] = useState('')
+  useEffect(() => { getVencimientos().then(({ data }) => setProductos(data)).catch(() => setError('No se pudieron cargar los vencimientos.')) }, [])
+  const categorias = [...new Set(productos.map(producto => producto.categoria).filter(Boolean))].sort()
+  const visibles = useMemo(() => productos.filter(producto => { const estado = producto.dias_restantes < 0 ? 'vencido' : producto.dias_restantes === 0 ? 'hoy' : 'proximo'; return (filtro === 'todos' || filtro === estado) && (!categoria || producto.categoria === categoria) }), [productos, filtro, categoria])
+  const contador = estado => productos.filter(producto => estado === 'proximo' ? producto.dias_restantes > 0 : estado === 'hoy' ? producto.dias_restantes === 0 : estado === 'vencido' ? producto.dias_restantes < 0 : true).length
+  return <div className={styles.page}><header><p className={styles.kicker}>CONTROL DE INVENTARIO</p><h1>Vencimientos</h1><p className={styles.subtitle}>Productos que requieren seguimiento antes de su fecha límite.</p></header><section className={styles.metrics}><article><span>Vencen hoy</span><strong>{contador('hoy')}</strong></article><article><span>Por vencer</span><strong>{contador('proximo')}</strong></article><article><span>Vencidos</span><strong>{contador('vencido')}</strong></article><article><span>En seguimiento</span><strong>{productos.length}</strong></article></section><section className={styles.filters}><label>Estado<select value={filtro} onChange={event => setFiltro(event.target.value)}><option value="todos">Todos</option><option value="hoy">Vencen hoy</option><option value="proximo">Próximos a vencer</option><option value="vencido">Vencidos</option></select></label><label>Categoría<select value={categoria} onChange={event => setCategoria(event.target.value)}><option value="">Todas</option>{categorias.map(item => <option key={item} value={item}>{item}</option>)}</select></label></section>{error && <p className={styles.error}>{error}</p>}<section className={styles.table}><div className={styles.tableHeader}><h2>Productos en seguimiento</h2><span>{visibles.length} resultados</span></div>{visibles.map(producto => <article className={styles.row} key={producto.id}><div><strong>{producto.nombre}</strong><small>{producto.categoria || 'Sin categoría'}</small></div><span>{producto.fecha_vencimiento}</span><span>{producto.stock} unidades</span><b className={producto.dias_restantes < 0 ? styles.danger : producto.dias_restantes <= 7 ? styles.warning : styles.ok}>{producto.dias_restantes < 0 ? 'Vencido' : producto.dias_restantes === 0 ? 'Vence hoy' : `${producto.dias_restantes} días`}</b></article>)}{!visibles.length && <p className={styles.empty}>No hay productos con este filtro.</p>}</section></div>
+}

@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+backend/venv/
+.venv/
+.env
+.env.*
+!.env.example
+
+# Frontend generado
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+
+# IDE y sistema
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+*.log

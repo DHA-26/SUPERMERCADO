@@ -1,0 +1,9 @@
+.item { display: grid; grid-template-columns: 1fr auto; gap: 8px; padding: 14px 0; border-bottom: 1px solid var(--color-border); }
+.info { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.info strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--color-text); }
+.info span { color: var(--color-text-muted); font-size: .82rem; }
+.controls { display: flex; align-items: center; gap: 8px; }
+.controls button { border: 1px solid var(--color-border); background: var(--color-surface-2); color: var(--color-text); width: 26px; height: 26px; cursor: pointer; }
+.controls span { min-width: 18px; text-align: center; }
+.controls .remove { border: 0; color: var(--color-danger); font-size: 1.2rem; background: transparent; }
+.subtotal { grid-column: 2; text-align: right; color: var(--color-primary); }
